@@ -12,7 +12,10 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    # Render can answer 502 for a minute or two while it wakes or restarts the
+    # instance (that is what failed the 18 Dec run), so keep retrying for up to
+    # 4 minutes before calling it down.
+    timeout-minutes: 6
     steps:
       - name: Weather-Aware Truck Routing
-        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://weather-aware-truck-routing-utri.onrender.com/api/health
+        run: curl -fsS --retry 10 --retry-delay 20 --retry-all-errors --retry-max-time 240 --max-time 90 https://weather-aware-truck-routing-utri.onrender.com/api/health
